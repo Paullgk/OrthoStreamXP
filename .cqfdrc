@@ -1,0 +1,6 @@
+[project]
+org='paullgk'
+name='test'
+
+[build]
+command='dotnet build OrthoStreamXP.slnx'
