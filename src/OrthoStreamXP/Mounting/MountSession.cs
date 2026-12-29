@@ -1,10 +1,12 @@
-using Fsp;
+// using Fsp;
 using OrthoStreamXP.Scenery;
 using OrthoStreamXP.Setup;
 using OrthoStreamXP.Textures;
 using OrthoStreamXP.Tuning;
+using System.Runtime.Versioning;
 
 namespace OrthoStreamXP;
+[SupportedOSPlatform("linux")]
 
 /// <summary>
 /// A running mount: every package of <see cref="MountSettings"/> mounted with its cache overlay, build

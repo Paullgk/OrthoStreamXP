@@ -28,6 +28,8 @@
 
   <ItemGroup>
     <!-- Image decoding only (JPEG/PNG tiles); resizing is our own code, BC1 encoding Intel's ISPC (below). -->
+    <PackageReference Include="LTRData.Extensions" Version="1.0.25" />
+    <PackageReference Include="LTRData.FuseDotNet" Version="2.0.2" />
     <PackageReference Include="SkiaSharp" Version="4.153.1" />
     <PackageReference Include="Velopack" Version="1.2.161" />
     <!-- Laminar's 7z-packed Global Scenery DSFs, read and written by OrthoGlobalXP.Core (below): its one dependency, same version. -->

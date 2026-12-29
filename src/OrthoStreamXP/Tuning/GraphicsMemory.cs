@@ -136,39 +136,40 @@ internal sealed record GraphicsMemory(DateTime MeasuredUtc, int FlownSize, IRead
     /// </summary>
     public static long? CardBytes()
     {
-        try
-        {
-            using RegistryKey? cards = Registry.LocalMachine.OpenSubKey(@"SYSTEM\CurrentControlSet\Control\Class\{4d36e968-e325-11ce-bfc1-08002be10318}");
-            if (cards is null) return null;
-            long best = 0;
-            foreach (string name in cards.GetSubKeyNames())
-            {
-                object? value;
-                try
-                {
-                    using RegistryKey? card = cards.OpenSubKey(name);
-                    value = card?.GetValue("HardwareInformation.qwMemorySize") ?? card?.GetValue("HardwareInformation.MemorySize");
-                }
-                catch (Exception ex) when (ex is System.Security.SecurityException or UnauthorizedAccessException)
-                {
-                    continue; // a key Windows keeps to itself ("Properties"): not a card
-                }
-                long bytes = value switch
-                {
-                    long l => l,
-                    int i => (uint)i,
-                    byte[] { Length: >= 8 } b => BitConverter.ToInt64(b),
-                    byte[] { Length: >= 4 } b => BitConverter.ToUInt32(b),
-                    _ => 0,
-                };
-                best = Math.Max(best, bytes);
-            }
-            return best > 0 ? best : null;
-        }
-        catch (Exception ex) when (ex is System.Security.SecurityException or UnauthorizedAccessException or IOException)
-        {
-            return null;
-        }
+        // try
+        // {
+        //     using RegistryKey? cards = Registry.LocalMachine.OpenSubKey(@"SYSTEM\CurrentControlSet\Control\Class\{4d36e968-e325-11ce-bfc1-08002be10318}");
+        //     if (cards is null) return null;
+        //     long best = 0;
+        //     foreach (string name in cards.GetSubKeyNames())
+        //     {
+        //         object? value;
+        //         try
+        //         {
+        //             using RegistryKey? card = cards.OpenSubKey(name);
+        //             value = card?.GetValue("HardwareInformation.qwMemorySize") ?? card?.GetValue("HardwareInformation.MemorySize");
+        //         }
+        //         catch (Exception ex) when (ex is System.Security.SecurityException or UnauthorizedAccessException)
+        //         {
+        //             continue; // a key Windows keeps to itself ("Properties"): not a card
+        //         }
+        //         long bytes = value switch
+        //         {
+        //             long l => l,
+        //             int i => (uint)i,
+        //             byte[] { Length: >= 8 } b => BitConverter.ToInt64(b),
+        //             byte[] { Length: >= 4 } b => BitConverter.ToUInt32(b),
+        //             _ => 0,
+        //         };
+        //         best = Math.Max(best, bytes);
+        //     }
+        //     return best > 0 ? best : null;
+        // }
+        // catch (Exception ex) when (ex is System.Security.SecurityException or UnauthorizedAccessException or IOException)
+        // {
+        //     return null;
+        // }
+        return null;
     }
 }
 

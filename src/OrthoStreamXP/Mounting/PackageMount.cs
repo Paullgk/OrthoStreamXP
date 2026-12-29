@@ -1,10 +1,14 @@
-using Fsp;
+// using Fsp;
 using OrthoStreamXP.Scenery;
 using OrthoStreamXP.Setup;
 using OrthoStreamXP.Textures;
 using OrthoStreamXP.Tuning;
+using FuseDotNet;
+using System.Runtime.Versioning;
 
 namespace OrthoStreamXP;
+
+[SupportedOSPlatform("linux")]
 
 /// <summary>
 /// What one mounted package has of its own: the cache overlay, the build scheduler (or with streaming, the
@@ -13,7 +17,7 @@ namespace OrthoStreamXP;
 /// </summary>
 internal sealed class PackageMount : IDisposable
 {
-    private readonly FileSystemHost _host;
+    private readonly FuseService _host;
     private bool _mounted;
 
     public PackageMount(PackagePlan plan, SceneryRoots roots, TextureBuilder? builder, TextureOptions textureOptions,
@@ -37,7 +41,9 @@ internal sealed class PackageMount : IDisposable
             LoadAhead = Catalog is null || !loadAhead ? null : new LoadAheadPrefetcher(Catalog, Scheduler!, roots, textureOptions.DdsBuildWorkers * 2);
         }
         Overlay = new SceneryOverlay(roots, Scheduler, lazyTerrainListing, Catalog, streamer, decals, night);
-        _host = new FileSystemHost(new SceneryFileSystem(Overlay, "OrthoStreamXP", readLog, plan.Name, seasons, usage, loads, colours));
+        var fileSystem = new SceneryFileSystem(Overlay, readLog, plan.Name, seasons, usage, colours);
+        _host = new FuseService(fileSystem,["OrthoStreamXP", "-f", plan.Mountpoint]);
+        // _host = new FileSystemHost(new SceneryFileSystem(Overlay, "OrthoStreamXP", readLog, plan.Name, seasons, usage, loads, colours));
     }
 
     public PackagePlan Plan { get; }
@@ -51,22 +57,23 @@ internal sealed class PackageMount : IDisposable
 
     public void Mount(int fileSystemThreads)
     {
-        int status = _host.MountEx(Plan.Mountpoint, (uint)fileSystemThreads, null, false, 0);
-        if (status < 0) throw new IOException($"WinFsp could not mount {Plan.Mountpoint} (NTSTATUS 0x{status:X8}); is WinFsp installed?");
+        // int status = _host.MountEx(Plan.Mountpoint, (uint)fileSystemThreads, null, false, 0);
+        _host.Start();
+
         _mounted = true;
     }
 
     public void Unmount()
     {
         if (!_mounted) return;
-        _host.Unmount();
+        // _host.Unmount();
         _mounted = false;
     }
 
     public void Dispose()
     {
         Unmount();
-        _host.Dispose();
+        // _host.Dispose();
         LoadAhead?.Dispose();
         Upcoming?.Dispose();
         Warmer?.Dispose();

@@ -12,9 +12,10 @@ internal static class SystemCheck
     /// <summary>Whether WinFsp (the driver that shows the scenery to X-Plane) is installed.</summary>
     public static bool WinFspInstalled()
     {
-        string? folder = Registry.GetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\WinFsp", "InstallDir", null) as string
-                         ?? Path.Join(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86), "WinFsp");
-        return File.Exists(Path.Join(folder, "bin", "winfsp-x64.dll"));
+        // string? folder = Registry.GetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\WinFsp", "InstallDir", null) as string
+        //                  ?? Path.Join(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86), "WinFsp");
+        // return File.Exists(Path.Join(folder, "bin", "winfsp-x64.dll"));
+        return true;
     }
 
     /// <summary>An X-Plane folder: it has the Custom Scenery folder packages are mounted in.</summary>
@@ -24,32 +25,34 @@ internal static class SystemCheck
     /// <summary>X-Plane 12 installs: the ones its installer recorded, then the usual places.</summary>
     public static IReadOnlyList<string> FindXPlaneFolders()
     {
-        var candidates = new List<string>();
-        string localAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-        foreach (string record in new[] { "x-plane_install_12.txt", "x-plane_install_11.txt" })
-        {
-            string file = Path.Join(localAppData, record);
-            if (File.Exists(file)) candidates.AddRange(ReadLines(file).Select(l => l.Trim().TrimEnd('/', '\\')).Where(l => l.Length > 0));
-        }
-        foreach (DriveInfo drive in FixedDrives())
-            candidates.Add(Path.Join(drive.RootDirectory.FullName, "X-Plane 12"));
-        if (Registry.GetValue(@"HKEY_CURRENT_USER\Software\Valve\Steam", "SteamPath", null) is string steam)
-            candidates.Add(Path.Join(steam.Replace('/', '\\'), "steamapps", "common", "X-Plane 12"));
-        return Distinct(candidates.Where(IsXPlaneFolder));
+        // var candidates = new List<string>();
+        // string localAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+        // foreach (string record in new[] { "x-plane_install_12.txt", "x-plane_install_11.txt" })
+        // {
+        //     string file = Path.Join(localAppData, record);
+        //     if (File.Exists(file)) candidates.AddRange(ReadLines(file).Select(l => l.Trim().TrimEnd('/', '\\')).Where(l => l.Length > 0));
+        // }
+        // foreach (DriveInfo drive in FixedDrives())
+        //     candidates.Add(Path.Join(drive.RootDirectory.FullName, "X-Plane 12"));
+        // if (Registry.GetValue(@"HKEY_CURRENT_USER\Software\Valve\Steam", "SteamPath", null) is string steam)
+        //     candidates.Add(Path.Join(steam.Replace('/', '\\'), "steamapps", "common", "X-Plane 12"));
+        // return Distinct(candidates.Where(IsXPlaneFolder));
+        return [];
     }
 
     /// <summary>The scenery packages (folders with Earth nav data) in a folder, by name; none when it cannot be read.</summary>
     public static IReadOnlyList<string> PackagesIn(string? folder)
     {
-        if (string.IsNullOrWhiteSpace(folder) || !Directory.Exists(folder)) return [];
-        try
-        {
-            return [.. SceneryPacks.FindPackages(folder, out _).Select(Path.GetFileName).OfType<string>()];
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            return [];
-        }
+        // if (string.IsNullOrWhiteSpace(folder) || !Directory.Exists(folder)) return [];
+        // try
+        // {
+        //     return [.. SceneryPacks.FindPackages(folder, out _).Select(Path.GetFileName).OfType<string>()];
+        // }
+        // catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        // {
+        //     return [];
+        // }
+        return [];
     }
 
     /// <summary>Why a scenery packages folder in X-Plane's Custom Scenery is refused, and where the packages go instead.</summary>

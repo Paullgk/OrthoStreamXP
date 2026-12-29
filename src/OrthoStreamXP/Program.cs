@@ -5,7 +5,7 @@ using OrthoStreamXP.Gui;
 // A downloaded update is not installed at start (Velopack's default): only when the person chooses it on the Home page.
 Velopack.VelopackApp.Build()
     .SetAutoApplyOnStartup(false)
-    .OnBeforeUninstallFastCallback(_ => OrthoStreamXP.Setup.Installation.BeforeUninstall())
+    // .OnBeforeUninstallFastCallback(_ => OrthoStreamXP.Setup.Installation.BeforeUninstall())
     .Run();
 
 // The log, the settings file and the window's English text all use one number and date format, whatever

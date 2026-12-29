@@ -22,39 +22,40 @@ internal static class DesktopShell
     /// </summary>
     public static bool TryStart(string program, string arguments, string workingDirectory)
     {
-        var pending = new List<object>();
-        try
-        {
-            object shellWindows = Keep(pending, Activator.CreateInstance(Type.GetTypeFromCLSID(ShellWindowsClass, throwOnError: true)!)!);
-            object location = CsidlDesktop;
-            object? root = null; // an empty VARIANT
-            object? desktop = ((IShellWindows)shellWindows).FindWindowSW(ref location, ref root, SwcDesktop, out _, SwfoNeedDispatch);
-            if (desktop is null)
-            {
-                Log.Warning("The desktop's Explorer is not running; X-Plane is started directly");
-                return false;
-            }
-            Keep(pending, desktop);
-            Guid service = TopLevelBrowserService, shellBrowser = ShellBrowserInterface, dispatch = DispatchInterface;
-            var browser = (IShellBrowser)Keep(pending, ((IServiceProvider)desktop).QueryService(ref service, ref shellBrowser));
-            IShellView view = browser.QueryActiveShellView();
-            Keep(pending, view);
-            // The desktop view's Shell.Application lives in Explorer, so its ShellExecute starts the program from there.
-            dynamic folderView = Keep(pending, view.GetItemObject(SvgioBackground, ref dispatch));
-            dynamic application = Keep(pending, folderView.Application);
-            application.ShellExecute(program, arguments, workingDirectory, "", SwShowNormal);
-            return true;
-        }
-        catch (Exception ex) when (ex is COMException or InvalidCastException or RuntimeBinderException)
-        {
-            Log.Warning($"The desktop's Explorer could not start {program} ({ex.Message}); it is started directly");
-            return false;
-        }
-        finally
-        {
-            foreach (object comObject in pending)
-                if (Marshal.IsComObject(comObject)) Marshal.ReleaseComObject(comObject);
-        }
+        // var pending = new List<object>();
+        // try
+        // {
+        //     object shellWindows = Keep(pending, Activator.CreateInstance(Type.GetTypeFromCLSID(ShellWindowsClass, throwOnError: true)!)!);
+        //     object location = CsidlDesktop;
+        //     object? root = null; // an empty VARIANT
+        //     object? desktop = ((IShellWindows)shellWindows).FindWindowSW(ref location, ref root, SwcDesktop, out _, SwfoNeedDispatch);
+        //     if (desktop is null)
+        //     {
+        //         Log.Warning("The desktop's Explorer is not running; X-Plane is started directly");
+        //         return false;
+        //     }
+        //     Keep(pending, desktop);
+        //     Guid service = TopLevelBrowserService, shellBrowser = ShellBrowserInterface, dispatch = DispatchInterface;
+        //     var browser = (IShellBrowser)Keep(pending, ((IServiceProvider)desktop).QueryService(ref service, ref shellBrowser));
+        //     IShellView view = browser.QueryActiveShellView();
+        //     Keep(pending, view);
+        //     // The desktop view's Shell.Application lives in Explorer, so its ShellExecute starts the program from there.
+        //     dynamic folderView = Keep(pending, view.GetItemObject(SvgioBackground, ref dispatch));
+        //     dynamic application = Keep(pending, folderView.Application);
+        //     application.ShellExecute(program, arguments, workingDirectory, "", SwShowNormal);
+        //     return true;
+        // }
+        // catch (Exception ex) when (ex is COMException or InvalidCastException or RuntimeBinderException)
+        // {
+        //     Log.Warning($"The desktop's Explorer could not start {program} ({ex.Message}); it is started directly");
+        //     return false;
+        // }
+        // finally
+        // {
+        //     foreach (object comObject in pending)
+        //         if (Marshal.IsComObject(comObject)) Marshal.ReleaseComObject(comObject);
+        // }
+        return true;
     }
 
     private static object Keep(List<object> pending, object comObject)
